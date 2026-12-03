@@ -131,6 +131,21 @@ test('real Chromium: only the top page gets a panel; mini-app, sandboxed and sam
 
     await page.goto('https://linux.do/');
     await page.locator('#ldsp-panel').waitFor({ state: 'attached' });
+    assert.deepEqual(await page.evaluate(() => ({
+        login: !!document.querySelector('.ldsp-login-btn'),
+        logout: !!document.querySelector('.ldsp-logout-btn'),
+        cloudSync: !!document.querySelector('.ldsp-cloud-sync'),
+        ticket: !!document.querySelector('.ldsp-ticket-btn'),
+        leaderboardTab: !!document.querySelector('.ldsp-tab[data-tab="leaderboard"]'),
+        leaderboardSection: !!document.querySelector('#ldsp-leaderboard')
+    })), {
+        login: false,
+        logout: false,
+        cloudSync: false,
+        ticket: false,
+        leaderboardTab: false,
+        leaderboardSection: false
+    });
     // Give framed documents the same time the top page needed, then a margin.
     await page.waitForTimeout(1000);
 
@@ -200,6 +215,8 @@ test('background reader advances through API replies independently of the viewpo
     await row.waitFor({ state: 'attached' });
     assert.equal(await rate.inputValue(), '5');
     assert.equal(await size.inputValue(), '3');
+    assert.equal(await rate.getAttribute('type'), 'number');
+    assert.equal(await size.getAttribute('type'), 'number');
     await page.evaluate(() => {
         document.querySelector('textarea').focus();
         window.scrollTo(0, 711);
@@ -214,24 +231,24 @@ test('background reader advances through API replies independently of the viewpo
         window.scrollTo(0, 1210);
         document.body.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
     });
-    await change(rate, '10');
-    await change(size, '5');
-    await page.clock.runFor(8000);
+    await change(rate, '17');
+    await change(size, '4');
+    await page.clock.runFor(16000);
     assert.equal((await batch()).at(-1), '#18 Reply 18');
-    await page.clock.runFor(3000);
-    assert.deepEqual(await batch(), [19, 20, 21, 22, 23].map(n => `#${n} Reply ${n}`));
+    await page.clock.runFor(2000);
+    assert.deepEqual(await batch(), [19, 20, 21, 22].map(n => `#${n} Reply ${n}`));
     await pause();
     await page.clock.runFor(31000);
-    assert.equal((await batch()).at(-1), '#23 Reply 23');
+    assert.equal((await batch()).at(-1), '#22 Reply 22');
     await pause();
-    await page.clock.runFor(11000);
-    assert.deepEqual(await batch(), ['#24 Reply 24', '#25 Reply 25']);
+    await page.clock.runFor(18000);
+    assert.deepEqual(await batch(), ['#23 Reply 23', '#24 Reply 24', '#25 Reply 25']);
     assert.equal(await row.locator('button').isDisabled(), true);
     assert.deepEqual(await page.evaluate(() => [window.scrollY, document.activeElement.tagName]), [1210, 'TEXTAREA']);
     await page.reload();
     await row.waitFor({ state: 'attached' });
-    assert.equal(await rate.inputValue(), '10');
-    assert.equal(await size.inputValue(), '5');
+    assert.equal(await rate.inputValue(), '17');
+    assert.equal(await size.inputValue(), '4');
     await page.evaluate(() => history.pushState(null, '', '/latest'));
     await page.clock.runFor(1500);
     assert.equal(await row.evaluate(node => node.hidden), true);

@@ -7,6 +7,7 @@ export function panelFixtureSource({ initialStore = {} } = {}) {
     const source = readFileSync(process.env.LDSP_USERSCRIPT_PATH || new URL('../../LDStatusPro.user.js', import.meta.url), 'utf8');
     const declarations = new Map();
     let panel;
+    let topicListBlocker;
     function walk(node, visit) {
         visit(node);
         for (const value of Object.values(node)) {
@@ -17,6 +18,7 @@ export function panelFixtureSource({ initialStore = {} } = {}) {
     walk(parse(source, { ecmaVersion: 'latest' }), node => {
         if (node.type === 'VariableDeclarator') declarations.set(node.id.name, node);
         if (node.type === 'ClassDeclaration' && node.id.name === 'Panel') panel = node;
+        if (node.type === 'ClassDeclaration' && node.id.name === 'TopicListBlocker') topicListBlocker = node;
     });
     const code = node => source.slice(node.start, node.end);
     const method = name => panel.body.body.find(node => node.key.name === name);
@@ -31,20 +33,22 @@ export function panelFixtureSource({ initialStore = {} } = {}) {
         '_getDefaultFontSizeLevel', '_normalizeFontSizeLevel', '_getFontSizeLevelMeta',
         '_getFontSizeScale', '_getFontSizeLabel', '_getThemeModeLabel',
         '_formatReadingGoalHours', '_normalizeReadingGoalHours', '_getDefaultReadingGoalHours', '_isActionVisible', '_getDefaultActionOrder',
-        '_normalizeActionOrder', '_renderActionOrderList', '_syncSettingsMenuState',
+        '_normalizeActionOrder', '_renderActionOrderList', '_renderTopicBlockSettings', '_syncSettingsMenuState',
         '_setSettingsView', '_showSettingsMenu', '_hideSettingsMenu', '_toggleSettingsMenu'
     ];
     const hasI18n = declarations.has('I18n');
     const declNames = [
         'COLLAPSED_LOGO_DATA_URI', 'SITE_CONFIGS', 'CURRENT_SITE', 'CONFIG', 'SafeDom',
         ...(hasI18n ? ['I18n'] : []),
-        'Utils', 'Screen', 'Styles', 'UI'
+        'Utils', 'Screen', 'Styles', 'UI', 'Logger',
+        'TOPIC_ITEM_SELECTOR', 'TOPIC_TITLE_SELECTORS', 'TOPIC_TAG_SELECTOR', 'TOPIC_BLOCK_MODES'
     ];
     const presentMethods = methods.filter(name => method(name));
     return `(() => {
         const GM_info = { script: { version: ${JSON.stringify(source.match(/@version\s+(\S+)/)[1])} } };
         const GM_getValue = (_key, fallback) => fallback;
         ${declNames.map(name => `const ${code(declarations.get(name))};`).join('\n')}
+        const TopicListBlocker = ${code(topicListBlocker)};
         const store = new Map(Object.entries(${JSON.stringify(initialStore)}));
         const toasts = [];
         let reloadCalls = 0;
@@ -67,9 +71,12 @@ export function panelFixtureSource({ initialStore = {} } = {}) {
             },
             size: { width: 380, height: 660 }, fontSizeLevel: 3,
             themeMode: 'auto', readingGoalHours: 2, _actionVisibility: {},
-            _actionOrder: [], _actionOrderDefaults: ['shop', 'ldc', 'cdk', 'melon', 'export', 'ticket'],
+            _actionOrder: [], _actionOrderDefaults: ['shop', 'ldc', 'cdk', 'melon', 'export'],
             ${presentMethods.map(name => code(method(name))).join(',\n')}
         };
+        panel.topicListBlocker = new TopicListBlocker(panel.storage, {
+            onChange: () => panel._syncSettingsMenuState()
+        });
         if (typeof panel._loadLocale === 'function') {
             panel.locale = panel._loadLocale();
             panel._selectedLocale = panel.locale;
@@ -95,10 +102,19 @@ export function panelFixtureSource({ initialStore = {} } = {}) {
             const back = event.target.closest('[data-settings-back]');
             const localeBtn = event.target.closest('[data-locale-option]');
             const reloadBtn = event.target.closest('[data-settings-lang-reload]');
+            const blockMode = event.target.closest('[data-topic-block-mode]');
+            const blockAdd = event.target.closest('[data-topic-block-add]');
+            const blockRemove = event.target.closest('[data-topic-block-remove]');
             if (open) panel._setSettingsView(open.dataset.settingsOpen);
             if (back) panel._setSettingsView(back.dataset.settingsBack);
             if (localeBtn && panel._setLocalePreference) panel._setLocalePreference(localeBtn.dataset.localeOption);
             if (reloadBtn && panel._reloadForLocaleChange) panel._reloadForLocaleChange();
+            if (blockMode) panel.topicListBlocker.setMode(blockMode.dataset.topicBlockMode);
+            if (blockAdd) {
+                const input = panel.el.querySelector('[data-topic-block-input="' + blockAdd.dataset.topicBlockAdd + '"]');
+                if (input && panel.topicListBlocker.addRules(blockAdd.dataset.topicBlockAdd, input.value)) input.value = '';
+            }
+            if (blockRemove) panel.topicListBlocker.removeRule(blockRemove.dataset.topicBlockRemove, blockRemove.dataset.topicBlockValue);
         });
         window.panel = panel;
         window.fixtureHarness = {

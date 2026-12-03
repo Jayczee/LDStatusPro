@@ -6,6 +6,7 @@
     "readingGoal": "🎯 阅读目标",
     "fontSize": "🔤 字体调节",
     "actions": "🔘 功能按钮",
+    "topicBlocker": "🚫 帖子屏蔽",
     "requirements": "📋 要求展示",
     "language": "🌐 界面语言"
   },
@@ -46,11 +47,8 @@
     "toggleNav": "✅ 功能启用",
     "toggleTitle": "功能启用",
     "orderTitle": "按钮排序",
-    "orderTip": "可拖动调整：士多、LDC、CDK、总结、导出、工单。登录和注销顺序固定。",
+    "orderTip": "可拖动调整：士多、LDC、CDK、总结、导出。",
     "buttons": {
-      "login": "登录按钮",
-      "logout": "注销按钮",
-      "ticket": "工单按钮",
       "melon": "总结按钮",
       "export": "导出按钮",
       "ldc": "LDC 按钮",
@@ -59,6 +57,27 @@
     },
     "resetOrder": "恢复默认顺序",
     "resetOrderToast": "✅ 已恢复默认顺序"
+  },
+  "topicBlocker": {
+    "title": "帖子屏蔽",
+    "modeLabel": "匹配后的显示方式",
+    "mode": {
+      "strike": "划线",
+      "strikeDesc": "保留帖子列表位置，给标题添加删除线",
+      "mosaic": "马赛克",
+      "mosaicDesc": "遮盖标题文字，同时保留列表位置",
+      "delete": "删除帖子",
+      "deleteDesc": "从当前帖子列表中完全隐藏"
+    },
+    "tagsLabel": "按帖子标签屏蔽",
+    "tagsPlaceholder": "输入标签，例如 linux 或 求助",
+    "keywordsLabel": "按标题关键字屏蔽",
+    "keywordsPlaceholder": "输入标题关键字",
+    "add": "添加",
+    "noRules": "尚未添加",
+    "removeRule": "删除规则：{rule}",
+    "summary": "{mode} · {count}",
+    "hint": "可用逗号或换行一次添加多个规则。标签精确匹配，标题关键字包含匹配。"
   },
   "requirements": {
     "title": "要求展示",

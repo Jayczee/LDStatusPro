@@ -12,6 +12,7 @@ const VIEWS = [
     'actions-root',
     'actions-toggle',
     'actions-order',
+    'topic-blocker',
     'requirements-display',
     'language'
 ];
@@ -250,6 +251,7 @@ test('language selector persists immediately, handles storage failure, guards ac
         '🎯 Reading Goal',
         '🔤 Font Size',
         '🔘 Actions',
+        '🚫 Topic Filter',
         '📋 Requirements',
         '🌐 Language'
     ]);
@@ -258,8 +260,60 @@ test('language selector persists immediately, handles storage failure, guards ac
         'System',
         '2 hrs',
         'Default',
-        '6/6 on',
+        '5/5 on',
+        'Strike · 0',
         'Unmet',
         'English'
     ]);
+});
+
+test('topic blocker settings add, remove, and persist tag and keyword rules with all display modes', async t => {
+    const browser = await chromium.launch({
+        executablePath: resolveChromiumPath(),
+        args: ['--no-sandbox']
+    });
+    t.after(() => browser.close());
+
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.route('**/*', route => route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><html><head></head><body></body></html>'
+    }));
+    await page.goto('https://linux.do/');
+    await page.unroute('**/*');
+    await page.route('**/*', route => route.abort());
+    await page.setContent('<!doctype html><html><head></head><body></body></html>');
+    await page.evaluate(panelFixtureSource({ initialStore: { locale: 'en-US' } }));
+
+    await page.locator('.ldsp-settings').click();
+    await page.locator('[data-settings-open="topic-blocker"]').click();
+    assert.equal(await page.evaluate(() => window.panel._settingsView), 'topic-blocker');
+
+    await page.locator('[data-topic-block-input="tags"]').fill('News, 求助');
+    await page.locator('[data-topic-block-add="tags"]').click();
+    await page.locator('[data-topic-block-input="keywords"]').fill('secret\nrelease delay');
+    await page.locator('[data-topic-block-add="keywords"]').click();
+
+    assert.deepEqual(
+        await page.locator('[data-topic-block-list="tags"] .ldsp-settings-block-chip-text').allTextContents(),
+        ['News', '求助']
+    );
+    assert.deepEqual(
+        await page.locator('[data-topic-block-list="keywords"] .ldsp-settings-block-chip-text').allTextContents(),
+        ['secret', 'release delay']
+    );
+    assert.deepEqual(await page.evaluate(() => window.fixtureHarness.store.get('blockedTopicTags')), ['News', '求助']);
+    assert.deepEqual(await page.evaluate(() => window.fixtureHarness.store.get('blockedTitleKeywords')), ['secret', 'release delay']);
+
+    await page.locator('[data-topic-block-mode="mosaic"]').click();
+    assert.equal(await page.locator('[data-topic-block-mode="mosaic"]').getAttribute('class'), 'ldsp-settings-option active');
+    assert.equal(await page.evaluate(() => window.fixtureHarness.store.get('topicBlockMode')), 'mosaic');
+
+    await page.locator('[data-topic-block-mode="delete"]').click();
+    assert.equal(await page.evaluate(() => window.panel.topicListBlocker.mode), 'delete');
+    await page.locator('[data-topic-block-list="keywords"] [data-topic-block-value="secret"]').click();
+    assert.deepEqual(await page.evaluate(() => window.fixtureHarness.store.get('blockedTitleKeywords')), ['release delay']);
+
+    await page.locator('[data-settings-view="topic-blocker"] [data-settings-back="root"]').click();
+    assert.equal(await page.locator('[data-settings-topic-blocker-value]').textContent(), 'Remove · 3');
 });
