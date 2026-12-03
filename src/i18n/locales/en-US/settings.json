@@ -6,6 +6,7 @@
     "readingGoal": "🎯 Reading Goal",
     "fontSize": "🔤 Font Size",
     "actions": "🔘 Actions",
+    "topicBlocker": "🚫 Topic Filter",
     "requirements": "📋 Requirements",
     "language": "🌐 Language"
   },
@@ -47,11 +48,8 @@
     "toggleNav": "✅ Visible Buttons",
     "toggleTitle": "Visible Buttons",
     "orderTitle": "Button Order",
-    "orderTip": "Drag to reorder Store, LDC, CDK, Summary, Export, and Tickets. Sign-in and sign-out stay fixed.",
+    "orderTip": "Drag to reorder Store, LDC, CDK, Summary, and Export.",
     "buttons": {
-      "login": "Sign-in button",
-      "logout": "Sign-out button",
-      "ticket": "Tickets button",
       "melon": "AI Summary button",
       "export": "Export button",
       "ldc": "LDC button",
@@ -60,6 +58,27 @@
     },
     "resetOrder": "Reset default order",
     "resetOrderToast": "✅ Restored default button order"
+  },
+  "topicBlocker": {
+    "title": "Topic Filter",
+    "modeLabel": "Matching appearance",
+    "mode": {
+      "strike": "Strike",
+      "strikeDesc": "Keep the list position and strike through the title",
+      "mosaic": "Mosaic",
+      "mosaicDesc": "Mask the title while preserving its list position",
+      "delete": "Remove",
+      "deleteDesc": "Hide the topic completely from the current list"
+    },
+    "tagsLabel": "Block by topic tag",
+    "tagsPlaceholder": "Enter a tag, e.g. linux or help",
+    "keywordsLabel": "Block by title keyword",
+    "keywordsPlaceholder": "Enter a title keyword",
+    "add": "Add",
+    "noRules": "None added",
+    "removeRule": "Remove rule: {rule}",
+    "summary": "{mode} · {count}",
+    "hint": "Separate multiple rules with commas or new lines. Tags match exactly and title keywords match anywhere in the title."
   },
   "requirements": {
     "title": "Requirements",

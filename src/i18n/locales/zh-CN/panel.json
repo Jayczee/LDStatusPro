@@ -142,8 +142,10 @@
     "ready": "等待读取首条回复",
     "failed": "读取失败，可继续重试",
     "rate": "每批读取间隔",
+    "secondsShort": "秒",
     "interval": "{seconds} 秒",
     "batchSize": "每批回复条数",
+    "repliesShort": "条",
     "batchOption": "{count} 条/批"
   }
 }

@@ -142,8 +142,10 @@
     "ready": "First reply queued",
     "failed": "Read failed. Resume to retry.",
     "rate": "Time between batches",
+    "secondsShort": "s",
     "interval": "{seconds} s",
     "batchSize": "Replies per batch",
+    "repliesShort": "replies",
     "batchOption": "{count}/batch"
   }
 }
